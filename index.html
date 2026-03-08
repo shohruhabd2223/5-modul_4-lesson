@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDP Junior - Obyektlar to'qnashishi (Dars 4)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+
+    <style>
+        body { font-family: 'Montserrat', sans-serif; background-color: #f8fafc; overflow: hidden; }
+        .font-mono { font-family: 'Fira Code', monospace; }
+        .text-pdp-cyan { color: #00D1D1; }
+        .bg-pdp-cyan { background-color: #00D1D1; }
+        .text-pdp-dark { color: #0F172A; }
+        .bg-pdp-dark { background-color: #0F172A; }
+
+        .slider-window { width: 100%; height: calc(100vh - 80px); position: relative; overflow: hidden; }
+        .slides-wrapper { display: flex; width: 100%; height: 100%; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+        .slide { min-width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem; box-sizing: border-box; text-align: center; overflow-y: auto; overflow-x: hidden; }
+
+        /* Logo */
+        .pdp-logo-fixed { position: fixed; top: 15px; left: 24px; z-index: 100; display: flex; align-items: center; gap: 12px; pointer-events: none; }
+        .pdp-logo-circle { width: 45px; height: 45px; background: #00D1D1; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0, 209, 209, 0.3); }
+        .pdp-logo-icon { width: 28px; height: 14px; background: #0F172A; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+
+        /* Code Block */
+        .code-container { background: #282c34; border-radius: 12px; padding: 1.5rem; padding-top: 3.5rem; width: 100%; max-width: 750px; text-align: left; position: relative; border: 1px solid #3e4451; margin: 0 auto; box-shadow: 0 10px 30px rgba(0,0,0,0.15); }
+        .code-header { position: absolute; top: 0; left: 0; right: 0; padding: 12px 20px; background: #21252b; border-top-left-radius: 12px; border-top-right-radius: 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #181a1f; }
+        .copy-btn { color: #abb2bf; font-size: 12px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 6px; }
+        .copy-btn:hover { color: #fff; }
+
+        /* Pygame Mockup */
+        .pg-frame { background: #1e1e1e; border-radius: 12px; border: 1px solid #333; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 20px 50px rgba(0,0,0,0.3); margin: 0 auto; position: relative; }
+        .pg-header { background: #e5e5e5; padding: 8px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ccc; }
+        .pg-body { flex: 1; background: #000; position: relative; min-height: 300px; }
+
+        .task-box { border-left: 5px solid #00D1D1; background: #F0FDFA; padding: 1.5rem; border-radius: 15px; text-align: left; width: 100%; max-width: 750px; margin: 0 auto; }
+
+        @keyframes pulse-cyan { 0%, 100% { box-shadow: 0 0 10px rgba(0,209,209,0.3); } 50% { box-shadow: 0 0 25px rgba(0,209,209,0.6); } }
+        .collision-glow { animation: pulse-cyan 1s infinite; border: 2px solid #00D1D1; }
+
+        /* Tetris Styles */
+        .tetris-grid { display: grid; gap: 4px; padding: 10px; background: rgba(0,0,0,0.1); border-radius: 12px; border: 2px dashed #ddd; }
+        .t-piece { display: grid; gap: 2px; }
+        .t-block { width: 22px; height: 22px; border: 2px solid rgba(0,0,0,0.2); border-radius: 4px; }
+        .t-cyan { background: #00f0f0; } .t-blue { background: #0000f0; } .t-orange { background: #f0a000; }
+        .t-yellow { background: #f0f000; } .t-green { background: #00f000; } .t-red { background: #f00000; }
+
+        .nav-hint { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); font-size: 10px; color: #94a3b8; font-weight: 600; letter-spacing: 1px; }
+    </style>
+</head>
+<body class="flex flex-col h-screen">
+
+    <!-- Logo -->
+    <div class="pdp-logo-fixed">
+        <div class="pdp-logo-circle"><div class="pdp-logo-icon"><span class="text-[8px] text-[#00D1D1] font-bold mt-[-2px] ml-[-1px]">&gt;_</span></div></div>
+        <div class="pdp-logo-text flex flex-col line-none"><span class="text-pdp-dark font-black text-xl tracking-tighter">PDP</span><span class="text-pdp-cyan font-bold text-sm tracking-tight leading-none">Junior</span></div>
+    </div>
+
+    <!-- Header Controls -->
+    <header class="h-[80px] w-full flex items-center justify-end px-4 md:px-12 bg-white z-50 shrink-0 border-b border-gray-100 shadow-sm">
+        <div class="flex gap-3 md:gap-4 items-center">
+            <button id="btn-prev" class="w-10 h-10 rounded-full border border-gray-200 text-gray-400 hover:border-pdp-cyan hover:text-pdp-cyan flex items-center justify-center transition-all">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <span id="slide-counter" class="text-sm font-bold text-gray-400 min-w-[80px] text-center font-mono">1 / 19</span>
+            <button id="btn-next" class="w-10 h-10 rounded-full bg-pdp-cyan text-white shadow-md shadow-cyan-500/30 flex items-center justify-center transition-all hover:bg-[#00b8b8]">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="slider-window" id="touchArea">
+        <div class="slides-wrapper" id="slidesWrapper">
+
+            <!-- Slide 1: Title -->
+            <div class="slide bg-white">
+                <div class="max-w-4xl text-center">
+                    <div class="bg-pdp-dark p-12 rounded-[3rem] shadow-2xl">
+                        <h2 class="text-pdp-cyan font-black text-xl mb-6 uppercase tracking-widest">Dars 4</h2>
+                        <h1 class="text-6xl md:text-8xl font-black text-white leading-tight mb-4 tracking-tighter">Obyektlar<br>to'qnashishi</h1>
+                        <div class="w-24 h-2 bg-pdp-cyan mt-8 mx-auto rounded-full"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 2: Collision Visual (PDF style) -->
+            <div class="slide bg-slate-50">
+                <h2 class="text-3xl font-black text-pdp-dark mb-10">To'qnashish mantiqi</h2>
+                <div class="pg-frame w-[450px] h-[350px]">
+                    <div class="pg-header"><div class="pg-title">pygame window</div></div>
+                    <div class="pg-body flex items-center justify-center bg-black">
+                        <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 30px 30px;"></div>
+                        <!-- Colliding Objects as per PDF Visual -->
+                        <div class="w-16 h-16 bg-yellow-400 absolute collision-glow" style="top: 130px; left: 180px; z-index: 10; border: 2px solid white;"></div>
+                        <div class="w-16 h-16 bg-white opacity-30 absolute" style="top: 145px; left: 195px; z-index: 5;"></div>
+                    </div>
+                </div>
+                <p class="mt-8 text-xl text-gray-600 font-medium italic">"Obyektlar bir-biriga qanday to'qnashishini ko'ramiz."</p>
+            </div>
+
+            <!-- Slide 3: colliderect method -->
+            <div class="slide bg-white">
+                <h2 class="text-4xl font-black text-pdp-dark mb-8 uppercase tracking-tighter">colliderect() metodi</h2>
+                <div class="bg-indigo-600 p-12 rounded-[2.5rem] shadow-xl text-white max-w-4xl text-left">
+                    <div class="flex items-center gap-6 mb-6">
+                        <i class="fas fa-compress-arrows-alt text-5xl text-pdp-cyan"></i>
+                        <p class="text-2xl font-bold">To'qnashishni aniqlashda <span class="text-pdp-cyan">colliderect()</span> bizga yordam beradi.</p>
+                    </div>
+                    <div class="bg-white/10 p-6 rounded-2xl border border-white/20">
+                        <p class="text-lg font-medium italic">Bu metod faqat <span class="text-yellow-300">Rect</span> shakllar bilan ishlaydi.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 4: Collision Logic Code -->
+            <div class="slide bg-slate-50">
+                <h2 class="text-3xl font-black text-gray-400 mb-8">To'qnashuvni tekshirish</h2>
+                <div class="code-container">
+                    <div class="code-header">
+                        <div class="flex gap-2"><div class="dot bg-red-500 w-3 h-3 rounded-full"></div><div class="dot bg-yellow-500 w-3 h-3 rounded-full"></div><div class="dot bg-green-500 w-3 h-3 rounded-full"></div></div>
+                        <div class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</div>
+                    </div>
+                    <pre><code class="language-python">rect = pygame.Rect(150, 150, 60, 60)
+rect2 = pygame.Rect(150, 150, 60, 60)
+
+if rect.colliderect(rect2):
+    print("Obyektlar to'qnashdi")
+else:
+    print("To'qnashmadi")</code></pre>
+                </div>
+            </div>
+
+            <!-- Slide 5: Independent Task 1 -->
+            <div class="slide bg-white">
+                <div class="task-box">
+                    <h2 class="text-2xl font-black text-pdp-dark mb-4 uppercase">Mustaqil ish 1</h2>
+                    <p class="text-lg text-gray-600 mb-6 font-bold">
+                        Tekshirib ko'ringchi, bu ikkala kvadrat to'qnashganmi? <br>Kvadrat o'lchami: <span class="text-indigo-600">60x60</span>
+                    </p>
+                    <div class="flex gap-10 justify-center items-center">
+                        <div class="bg-slate-100 p-6 rounded-2xl border-t-4 border-pdp-cyan text-center">
+                            <p class="text-xs text-gray-400 uppercase">OBJ 1</p>
+                            <p class="text-2xl font-black">(80, 100)</p>
+                        </div>
+                        <div class="bg-slate-100 p-6 rounded-2xl border-t-4 border-indigo-500 text-center">
+                            <p class="text-xs text-gray-400 uppercase">OBJ 2</p>
+                            <p class="text-2xl font-black">(130, 50)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 6: Fruit Analogy for Clean Code -->
+            <div class="slide bg-slate-50">
+                <h2 class="text-4xl font-black text-pdp-dark mb-10 uppercase">Kodlarni tartiblash</h2>
+                <div class="flex flex-col items-center max-w-5xl">
+                    <p class="text-xl text-gray-600 mb-12">Mevalar bitta idishda aralash bo'lganidan ko'ra, alohida savatlarda turgani yaxshi!</p>
+                    <div class="flex gap-20 items-end">
+                        <div class="text-center group">
+                            <div class="text-6xl mb-4 group-hover:scale-110 transition-transform">🧺</div>
+                            <div class="flex gap-1 justify-center text-2xl">🍎🍊🍐🥝</div>
+                            <p class="text-[10px] font-black text-red-500 mt-4 uppercase">Aralash (Tartibsiz)</p>
+                        </div>
+                        <div class="text-4xl text-gray-300 pb-8"><i class="fas fa-arrow-right"></i></div>
+                        <div class="flex gap-8">
+                            <div class="text-center group">
+                                <div class="text-5xl mb-2 group-hover:-translate-y-2 transition-transform">🍎🍎</div>
+                                <p class="text-[10px] font-black text-pdp-cyan uppercase">Savat 1 (Player)</p>
+                            </div>
+                            <div class="text-center group">
+                                <div class="text-5xl mb-2 group-hover:-translate-y-2 transition-transform">🍊🍊</div>
+                                <p class="text-[10px] font-black text-pdp-cyan uppercase">Savat 2 (Enemy)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 7: Project Structure Visual -->
+            <div class="slide bg-pdp-dark text-white">
+                <h2 class="text-3xl font-black text-pdp-cyan mb-10">Loyiha strukturasi</h2>
+                <div class="flex gap-12 items-center max-w-5xl text-left">
+                    <div class="bg-slate-800 p-10 rounded-[2.5rem] border border-slate-700 font-mono text-sm flex-1">
+                        <div class="text-yellow-500 mb-4"><i class="fas fa-folder-open mr-2"></i> MyGameProject</div>
+                        <div class="ml-8 border-l border-slate-600 pl-6 space-y-4">
+                            <div class="flex items-center gap-3"><i class="fab fa-python text-pdp-cyan"></i> <span>main.py</span> <span class="text-[10px] text-slate-500"># O'yin oynasi</span></div>
+                            <div class="flex items-center gap-3"><i class="fab fa-python text-pdp-cyan"></i> <span>objects.py</span> <span class="text-[10px] text-slate-500"># Shakllar klassi</span></div>
+                        </div>
+                    </div>
+                    <div class="flex-1 space-y-6">
+                        <h3 class="text-2xl font-bold">objects.py maqsadi:</h3>
+                        <p class="text-gray-400 leading-relaxed">Biz dars davomida kodlarni tartibga solish uchun shakllarni (Player, Enemy) alohida faylda yasab olamiz.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 8: Player Class -->
+            <div class="slide bg-white">
+                <h2 class="text-3xl font-black text-pdp-dark mb-8">objects.py: Player Klassi</h2>
+                <div class="code-container">
+                    <div class="code-header">
+                        <div class="flex gap-1"><div class="dot bg-red-500 w-2 h-2 rounded-full"></div><div class="dot bg-yellow-500 w-2 h-2 rounded-full"></div></div>
+                        <div class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</div>
+                    </div>
+                    <pre><code class="language-python">import pygame
+
+class Player:
+    def __init__(self):
+        self.x = 200
+        self.y = 150
+        self.rect = pygame.Rect(self.x, self.y, 30, 30)
+        self.color = "white"
+
+    def draw(self, windows):
+        pygame.draw.rect(windows, self.color, self.rect)</code></pre>
+                </div>
+            </div>
+
+            <!-- Slide 9: Integration in main.py -->
+            <div class="slide bg-slate-50">
+                <h2 class="text-3xl font-black text-gray-400 mb-8">main.py: Klassdan foydalanish</h2>
+                <div class="code-container">
+                    <pre><code class="language-python">from objects import Player
+player = Player()
+
+while running:
+    window.fill("black")
+    player.draw(window)
+    pygame.display.update()</code></pre>
+                </div>
+            </div>
+
+            <!-- Slide 10: Independent Task 2 (Movement) -->
+            <div class="slide bg-white">
+                <div class="task-box border-indigo-500 bg-indigo-50">
+                    <span class="px-4 py-1 bg-indigo-500 text-white text-[10px] font-bold rounded-full mb-4 inline-block uppercase">Mustaqil ish 2</span>
+                    <h2 class="text-2xl font-black text-pdp-dark mb-4">Harakatlanish mantiqi</h2>
+                    <p class="text-lg text-gray-700">
+                        Player (oq kvadrat) ni 4 tomonga (strelkalar orqali) harakatlanadigan qilib <b class="text-indigo-600">handle_keys</b> metodini yozing.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Slide 11: Independent Task 3 (Enemy) -->
+            <div class="slide bg-slate-50">
+                <div class="task-box border-pdp-cyan">
+                    <h2 class="text-2xl font-black text-pdp-dark mb-4 uppercase">Mustaqil ish 3</h2>
+                    <p class="text-xl text-gray-700">
+                        <b class="text-pdp-cyan">Enemy</b> klassini yarating va uni ekranda tasodifiy (random) koordinatalarda 5 marta chizib ko'ring.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Slide 12: Speed Problem -->
+            <div class="slide bg-red-50">
+                <h2 class="text-3xl font-black text-red-600 mb-8 uppercase">Muammo: Juda tez!</h2>
+                <div class="max-w-4xl bg-white p-10 rounded-3xl shadow-xl text-left border border-red-100">
+                    <p class="text-xl text-gray-700 mb-6 font-bold italic">"Nima deb o'ylaysiz, player tezligi baland emasmi?"</p>
+                    <p class="text-gray-500">Pygame sikli juda tez ishlaydi, bu esa obyektlarni boshqarishni qiyinlashtiradi.</p>
+                </div>
+            </div>
+
+            <!-- Slide 13: Delay Solution -->
+            <div class="slide bg-white">
+                <h2 class="text-3xl font-black text-pdp-dark mb-8 uppercase">Yechim: Speed Control</h2>
+                <p class="text-lg text-gray-500 mb-8">O'yin tezligini pasaytirish uchun <span class="text-indigo-600 font-mono">delay</span> yoki <span class="text-indigo-600 font-mono">Clock</span> ishlatamiz:</p>
+                <div class="code-container">
+                    <div class="code-header">
+                        <div class="copy-btn" onclick="copyCode(this)"><i class="far fa-copy"></i> Copy</div>
+                    </div>
+                    <pre><code class="language-python"># Eng oddiy yechim (sikl ichida)
+pygame.time.delay(10) # 10ms kutish
+
+# Professional yechim
+clock = pygame.time.Clock()
+clock.tick(60) # 60 FPS</code></pre>
+                </div>
+            </div>
+
+            <!-- Slide 14: Collision Detection Loop -->
+            <div class="slide bg-slate-50">
+                <h2 class="text-3xl font-black text-pdp-dark mb-8 uppercase">To'qnashuvni boshqarish</h2>
+                <div class="code-container">
+                    <pre><code class="language-python">for enemy in enemies:
+    enemy.draw(window)
+    if player.rect.colliderect(enemy.rect):
+        print("To'qnashuv sodir bo'ldi!")
+        running = False</code></pre>
+                </div>
+            </div>
+
+            <!-- Slide 15: Independent Task 4 -->
+            <div class="slide bg-white">
+                <div class="task-box border-yellow-500 bg-yellow-50">
+                    <h2 class="text-2xl font-black text-pdp-dark mb-4 uppercase">Mustaqil ish 4</h2>
+                    <p class="text-xl text-gray-700">
+                        Player dushmanga tegib ketganda konsolga <b class="text-red-500">"Game Over"</b> deb chiqadigan kodni o'zingizda bajaring.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Slide 16: Interactive Sim -->
+            <div class="slide bg-white">
+                <h2 class="text-3xl font-black text-pdp-dark mb-10">Simulyatsiya</h2>
+                <div class="pg-frame w-[400px] h-[300px]">
+                    <div id="sim-body" class="pg-body flex items-center justify-center">
+                        <div id="sim-player" class="w-10 h-10 bg-white absolute rounded-sm transition-all" style="top: 130px; left: 40px;"></div>
+                        <div id="sim-enemy" class="w-10 h-10 bg-green-500 absolute rounded-sm" style="top: 130px; left: 300px;"></div>
+                        <div id="sim-status" class="absolute bottom-4 font-black uppercase text-[10px] text-gray-600 tracking-widest">Normal</div>
+                    </div>
+                </div>
+                <button onclick="startSim()" class="mt-8 bg-pdp-dark text-white px-10 py-4 rounded-full font-black uppercase tracking-widest hover:bg-pdp-cyan transition-all">To'qnashtirish</button>
+            </div>
+
+            <!-- Slide 17: Main Homework (Tetris Visualized) -->
+            <div class="slide bg-slate-50">
+                <div class="max-w-6xl w-full">
+                    <h2 class="text-4xl font-black text-pdp-dark mb-10 uppercase tracking-tighter">UY VAZIFASI 🏠</h2>
+                    <p class="text-xl text-gray-600 mb-12">Tetris o'yiniga tegishli quyidagi shakllarni Pygame-da yasang:</p>
+
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-12 items-start max-w-4xl mx-auto">
+                        <!-- 1. Stick -->
+                        <div class="flex flex-col items-center gap-4">
+                            <div class="t-piece flex"><div class="t-block t-red"></div><div class="t-block t-red"></div><div class="t-block t-red"></div><div class="t-block t-red"></div></div>
+                            <span class="text-xs font-bold text-gray-400">1. Chiziq</span>
+                        </div>
+                        <!-- 2. T-Shape -->
+                        <div class="flex flex-col items-center gap-4">
+                            <div class="t-piece grid grid-cols-3">
+                                <div class="t-block invisible"></div><div class="t-block t-red"></div><div class="t-block invisible"></div>
+                                <div class="t-block t-red"></div><div class="t-block t-red"></div><div class="t-block t-red"></div>
+                            </div>
+                            <span class="text-xs font-bold text-gray-400">2. T-shakl</span>
+                        </div>
+                        <!-- 3. Square -->
+                        <div class="flex flex-col items-center gap-4">
+                            <div class="t-piece grid grid-cols-2"><div class="t-block t-red"></div><div class="t-block t-red"></div><div class="t-block t-red"></div><div class="t-block t-red"></div></div>
+                            <span class="text-xs font-bold text-gray-400">3. Kvadrat</span>
+                        </div>
+                        <!-- 4. L-Shape -->
+                        <div class="flex flex-col items-center gap-4">
+                            <div class="t-piece flex flex-col"><div class="t-block t-red"></div><div class="t-block t-red"></div><div class="t-block t-red"></div><div class="flex"><div class="t-block t-red"></div><div class="t-block t-red"></div></div></div>
+                            <span class="text-xs font-bold text-gray-400">4. L-shakl</span>
+                        </div>
+                        <!-- 5. Z-Shape -->
+                        <div class="flex flex-col items-center gap-4">
+                            <div class="t-piece grid grid-cols-3">
+                                <div class="t-block t-red"></div><div class="t-block t-red"></div><div class="t-block invisible"></div>
+                                <div class="t-block invisible"></div><div class="t-block t-red"></div><div class="t-block t-red"></div>
+                            </div>
+                            <span class="text-xs font-bold text-gray-400">5. Z-shakl</span>
+                        </div>
+                        <!-- 6. Mirror L -->
+                        <div class="flex flex-col items-center gap-4">
+                            <div class="t-piece flex flex-col items-end"><div class="t-block t-red"></div><div class="t-block t-red"></div><div class="t-block t-red"></div><div class="flex"><div class="t-block t-red"></div><div class="t-block t-red"></div></div></div>
+                            <span class="text-xs font-bold text-gray-400">6. Teskari L</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 18: New Extra Homework (Diamond Collector) -->
+            <div class="slide bg-indigo-900 text-white">
+                <div class="max-w-4xl text-left">
+                    <span class="px-6 py-2 bg-pdp-cyan text-pdp-dark rounded-full text-[10px] font-black uppercase tracking-widest mb-8 inline-block">Extra Homework 🚀</span>
+                    <h2 class="text-5xl font-black mb-8">Olmoslarni yig'uvchi qahramon!</h2>
+                    <p class="text-xl text-indigo-200 leading-relaxed mb-10">
+                        Darsdagi to'qnashuv mantiqidan foydalanib, kichik o'yin yarating:
+                        <br><br>
+                        <i class="fas fa-gem text-pdp-cyan mr-3"></i> Agar Player <b class="text-white">Olmosga</b> (ko'k kvadrat) tegsa, Olmos o'z o'rnini tasodifiy yangi joyga o'zgartirsin va konsolga <b class="text-pdp-cyan">"+1 Ball"</b> deb chiqsin!
+                    </p>
+                    <div class="bg-black/30 p-8 rounded-3xl border border-white/10 font-mono text-sm text-green-400">
+                        if player.rect.colliderect(diamond.rect):<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;diamond.reset_pos() # Tasodifiy joyga o'tish
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 19: Final (Merged Q&A and Ending) -->
+            <div class="slide bg-pdp-dark text-white">
+                <div class="w-32 h-32 border-4 border-pdp-cyan rounded-full flex items-center justify-center mb-12 shadow-[0_0_50px_rgba(0,209,209,0.3)] mx-auto relative overflow-hidden bg-black/20">
+                    <i class="fas fa-check text-5xl text-pdp-cyan relative z-10"></i>
+                </div>
+                <h1 class="text-6xl font-black mb-6 uppercase tracking-wider">Mavzu tugadi</h1>
+                <p class="text-2xl text-gray-400 mb-12 font-light italic">Dars yuzasidan savollaringiz bormi?</p>
+
+                <div class="flex gap-4 justify-center mb-16">
+                    <div class="p-6 bg-slate-800 rounded-3xl border border-slate-700 text-left min-w-[200px]">
+                        <i class="fas fa-compress-arrows-alt text-pdp-cyan text-2xl mb-4"></i>
+                        <p class="text-xs font-bold text-gray-500 uppercase tracking-widest">colliderect()</p>
+                    </div>
+                    <div class="p-6 bg-slate-800 rounded-3xl border border-slate-700 text-left min-w-[200px]">
+                        <i class="fas fa-layer-group text-pdp-cyan text-2xl mb-4"></i>
+                        <p class="text-xs font-bold text-gray-500 uppercase tracking-widest">Klasslar</p>
+                    </div>
+                </div>
+
+                <button id="btn-restart" class="bg-pdp-cyan text-pdp-dark px-12 py-5 rounded-full font-black uppercase tracking-widest hover:bg-white transition-all transform hover:scale-105 shadow-xl">
+                    <i class="fas fa-redo-alt mr-3"></i> Boshiga qaytish
+                </button>
+            </div>
+
+        </div>
+    </main>
+
+    <div class="nav-hint uppercase">Strelkalar bilan boshqaring</div>
+
+    <script>
+        (() => {
+            hljs.highlightAll();
+
+            let currentSlide = 0;
+            const wrapper = document.getElementById('slidesWrapper');
+            const counter = document.getElementById('slide-counter');
+            const total = document.querySelectorAll('.slide').length;
+
+            function update() {
+                wrapper.style.transform = `translateX(-${currentSlide * 100}%)`;
+                counter.innerText = `${currentSlide + 1} / ${total}`;
+            }
+
+            function nextSlide() { if(currentSlide < total - 1) { currentSlide++; update(); } }
+            function prevSlide() { if(currentSlide > 0) { currentSlide--; update(); } }
+
+            document.getElementById('btn-next').addEventListener('click', nextSlide);
+            document.getElementById('btn-prev').addEventListener('click', prevSlide);
+            document.getElementById('btn-restart').addEventListener('click', () => { currentSlide = 0; update(); });
+
+            document.addEventListener('keydown', (e) => {
+                if(e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+                if(e.key === 'ArrowLeft') prevSlide();
+            });
+
+            window.startSim = function() {
+                const player = document.getElementById('sim-player');
+                const status = document.getElementById('sim-status');
+                player.style.left = '260px';
+                setTimeout(() => {
+                    player.classList.add('collision-glow');
+                    status.innerText = 'To\'qnashdi!';
+                    status.classList.remove('text-gray-600');
+                    status.classList.add('text-pdp-cyan');
+                    setTimeout(() => {
+                        player.style.left = '40px';
+                        player.classList.remove('collision-glow');
+                        status.innerText = 'Normal';
+                        status.classList.add('text-gray-600');
+                        status.classList.remove('text-pdp-cyan');
+                    }, 2000);
+                }, 800);
+            }
+
+            window.copyCode = function(btn) {
+                const code = btn.closest('.code-container').querySelector('code').innerText;
+                const tempInput = document.createElement('textarea');
+                tempInput.value = code;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempInput);
+                const original = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                setTimeout(() => { btn.innerHTML = original; }, 2000);
+            };
+
+            update();
+        })();
+    </script>
+</body>
+</html>
